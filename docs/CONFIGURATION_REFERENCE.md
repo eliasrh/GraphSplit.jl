@@ -199,7 +199,7 @@ size. Approximate stored size is
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `lookup.horizontal_step_m` | `125.0` | Horizontal range spacing in metres. In radial mode this is a surface-arc spacing converted internally to angle. Changing it makes an existing table incompatible. |
-| `lookup.depth_step_m` | `50.0` | Depth spacing in metres for sampling the velocity profile and solving travel times. It also sets the finest available station-depth spacing. See [choosing the lookup grid](MANUAL.md#choosing-the-lookup-grid). |
+| `lookup.depth_step_m` | `50.0` | Vertical grid spacing in metres for sampling the velocity profile and solving travel times. Choose a step that puts several nodes in the thinnest layer relevant to your arrivals. See the [20 m layer example](MANUAL.md#choosing-the-lookup-grid). |
 | `lookup.station_depth_step_m` | `100.0` | Requested maximum spacing between station-depth slices. It must be at least `depth_step_m`; endpoint alignment may make actual spacing finer. More slices improve elevation interpolation but cost proportionally more time and disk. |
 | `lookup.maximum_distance_km` | `0.0` | Table range. Zero derives it from the largest event-to-station distance across both the input catalog and initialized seed, plus a margin. A positive explicit value must cover both. This is unrelated to `graph.maximum_distance_km`. |
 | `lookup.minimum_depth_km` | `0.0` | Shallow table limit. Zero automatically includes the shallowest model node, station, and seed event. A nonzero value is explicit; negative values are useful for stations above sea level. |

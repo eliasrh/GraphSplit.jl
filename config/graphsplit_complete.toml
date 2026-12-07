@@ -69,7 +69,8 @@ event_z0_m = 0.0
 type = "lookup"
 # Native memory-mapped .gstt travel-time table.
 table_file = "lookuptable/graphsplit_tt.gstt"
-# Layered depth/Vp/Vs model used to build and validate the lookup table.
+# Layered model in km and km/s. Vp and Vs vary linearly between distinct
+# depths. Repeat an interface depth with upper then lower velocities for a jump.
 velocity_model_file = "vm.txt"
 # auto reads existing table geometry; explicit cartesian/radial requires a match.
 geometry = "auto"
@@ -88,16 +89,22 @@ vs_ms = 3464.0
 earth_radius_m = 0.0
 
 [lookup]
-# Range/surface-arc and event-depth spacing. Finer values cost time and disk.
+# Range spacing in metres (surface arc in radial geometry).
 horizontal_step_m = 125.0
+# Vertical spacing in metres at which the solver samples the velocity model.
+# At 50 m, a bed from 2.020 to 2.040 km falls between nodes. Choose a step
+# that samples the thinnest relevant layer at several depths, then compare
+# first-arrival times on a finer grid. See docs/MANUAL.md for the worked example.
 depth_step_m = 50.0
-# Maximum station-depth slice spacing; must be >= depth_step_m.
+# Maximum spacing of the station-depth slices used to interpolate travel
+# times for station elevations, in metres. Must be >= depth_step_m.
 station_depth_step_m = 100.0
 # Table range. 0 derives it from all seed-event/station pairs plus a margin.
 maximum_distance_km = 0.0
 # Shallow table limit. 0 is automatic; a negative value is an explicit limit.
 minimum_depth_km = 0.0
-# Deep table limit. 0 is automatic; a positive value is explicit.
+# Deep table limit in km. 0 is automatic. Include refractors below the
+# deepest event if paths through them could arrive first.
 maximum_depth_km = 0.0
 # Added only to automatic range; at least two horizontal cells are included.
 distance_margin_km = 1.0

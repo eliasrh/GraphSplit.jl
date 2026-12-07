@@ -32,6 +32,8 @@ event_ids = []
 depth_km = 0.0 # for example, -0.8 fixes events at 800 m elevation
 
 [travel_time]
+# Vp and Vs vary linearly between depths in vm.txt. For a sharp interface,
+# repeat the depth in km with the upper material first and the lower second.
 velocity_model_file = "vm.txt"
 table_file = "lookuptable/graphsplit_tt.gstt"
 
@@ -41,8 +43,13 @@ geometry = "auto"
 build_geometry = "cartesian"
 
 [lookup]
+# Range spacing in metres (surface arc in radial geometry).
 horizontal_step_m = 125.0
+# Vertical spacing in metres. Aim for several nodes in the thinnest layer
+# that matters. In the manual's 20 m bed example, 50 m misses it and 5 m
+# gives four samples. See "Choosing the lookup grid" in docs/MANUAL.md.
 depth_step_m = 50.0
+# Maximum spacing of station-depth slices in metres. Must be >= depth_step_m.
 station_depth_step_m = 100.0
 
 # Damping keeps weakly resolved events from drifting too far from the current

@@ -176,15 +176,49 @@ for wider networks.
 `horizontal_step_m` is a range increment in Cartesian mode and a surface-arc
 increment, converted internally to radians, in radial mode.
 
+### Defining layers in the velocity model
+
+In lookup mode, `travel_time.velocity_model_file` supplies Vp and Vs as a
+function of depth. List depths in km, positive downward, and velocities in
+km/s. The depths may be irregularly spaced. Between distinct depths
+GraphSplit interpolates each velocity linearly. Equal velocities at the two
+ends of an interval give a constant layer.
+
+To introduce a sharp boundary, enter its depth twice. The first row gives
+the values approached from above. The second gives the values at the
+boundary and starts the interval below. For example, this `vm.txt` defines
+a fast bed only 20 m thick.
+
+```text
+# depth_km  Vp_km_s  Vs_km_s
+0.000       4.0      2.3
+2.020       4.0      2.3
+2.020       6.0      3.5
+2.040       6.0      3.5
+2.040       4.0      2.3
+```
+
+Vp jumps to 6 km/s at 2.020 km and returns to 4 km/s at 2.040 km. Beyond
+the listed depths GraphSplit extends the shallowest and deepest velocities
+on their respective sides. The [file format guide](FILE_FORMATS.md#velocity-model)
+also gives a fast half-space example and the four-column layout with radius.
+
 ### Choosing the lookup grid
 
-The rows in [the velocity file](FILE_FORMATS.md#velocity-model) describe the
-geology. The native builder samples that profile at regular depth nodes spaced
-by `lookup.depth_step_m` (default 50 m). The nodes lie at integer multiples
-of the spacing. Adding rows along an existing linear gradient leaves it
-unchanged. An interface between grid nodes is sampled on either side, and a
-whole thin layer can fall between nodes. For example, a fast bed from 2.020
-to 2.040 km falls entirely between the 2.000 and 2.050 km nodes on a 50 m grid.
+The native builder samples the velocity profile at integer multiples of
+`lookup.depth_step_m`, in metres. At the default of 50 m, the nodes on either
+side of the bed above are at 2.000 and 2.050 km. Both sample Vp of 4 km/s, so
+the fast bed disappears from the travel-time calculation. To put four depth
+samples in this bed, edit the existing `[lookup]` section of your TOML file.
+
+```toml
+[lookup]
+depth_step_m = 5.0
+```
+
+The 5 m grid samples the fast material at 2.020, 2.025, 2.030 and 2.035 km.
+A finer depth step adds nodes throughout the table and increases the build
+time and storage.
 
 Where thin layers matter, choose a depth step that puts several nodes inside
 them and aligns important interfaces where practical. Check that the table
