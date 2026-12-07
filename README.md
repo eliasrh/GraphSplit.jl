@@ -116,7 +116,7 @@ the terminal's current directory.
 
 ## Required inputs
 
-- `catalog.txt`: numeric catalog. Defaults use latitude, longitude, and depth
+- `catalog.txt`: [numeric catalog](docs/FILE_FORMATS.md#catalog). Defaults use latitude, longitude, and depth
   in columns 7, 8, and 9 and the positive serial `EventID` in the final column.
 - `stations.txt`: `STA latitude longitude elevation_m`, or
   `NET STA latitude longitude elevation_m`.
@@ -126,8 +126,12 @@ the terminal's current directory.
 - `vm.txt`: `depth_km Vp_km_s Vs_km_s`, or the radial
   `depth_km radius_km Vp_km_s Vs_km_s` form.
 
-See [FILE_FORMATS.md](docs/FILE_FORMATS.md) before adapting a catalog or
-velocity model.
+In lookup mode, GraphSplit interpolates Vp and Vs linearly between the listed
+depths. To introduce a sharp interface, enter its depth twice, with the
+shallower material first. Model depths can be irregularly spaced. The
+[worked velocity model](docs/FILE_FORMATS.md#velocity-model) gives a copyable
+example. The manual explains [how to resolve thin layers](docs/MANUAL.md#choosing-the-lookup-grid)
+and [when a head wave becomes the first arrival](docs/MANUAL.md#first-arrivals-and-head-waves).
 
 ## What the two stages do
 

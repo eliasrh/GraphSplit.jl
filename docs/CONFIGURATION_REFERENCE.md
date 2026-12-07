@@ -170,7 +170,7 @@ settings describe how geographic inputs are converted into internal metres.
 | --- | --- | --- |
 | `travel_time.type` | `"lookup"` | `lookup` uses the native layered-model table. `constant` bypasses table building and is intended mainly for synthetic tests. |
 | `travel_time.table_file` | `"lookuptable/graphsplit_tt.gstt"` | Native memory-mapped table path. The parent directory is created automatically. Only the native `.gstt` format is supported. |
-| `travel_time.velocity_model_file` | `"vm.txt"` | Layered P/S velocity model used to build or validate a lookup table. Its SHA-256 digest is stored in the table. |
+| `travel_time.velocity_model_file` | `"vm.txt"` | Layered P/S velocity model used to build or validate a lookup table. See the [file format and layer example](FILE_FORMATS.md#velocity-model). Its SHA-256 digest is stored in the table. |
 | `travel_time.geometry` | `"auto"` | Geometry required when opening a table: `auto`, `cartesian`, or `radial`. `auto` reads an existing table's geometry. If a table must be built, `auto` delegates to `build_geometry`. An explicit geometry rejects/rebuilds a table of the other type. |
 | `travel_time.build_geometry` | `"cartesian"` | Builder used when `geometry = "auto"` and no compatible table exists. `cartesian` is flat local range; `radial` uses spherical central angle. |
 | `travel_time.auto_build` | `true` | Build the table if it is missing. When `false`, a missing table is an error. |
@@ -199,7 +199,7 @@ size. Approximate stored size is
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `lookup.horizontal_step_m` | `125.0` | Horizontal range spacing in metres. In radial mode this is a surface-arc spacing converted internally to angle. Changing it makes an existing table incompatible. |
-| `lookup.depth_step_m` | `50.0` | Event-depth grid spacing in metres. It also sets the finest available station-depth spacing. |
+| `lookup.depth_step_m` | `50.0` | Depth spacing in metres for sampling the velocity profile and solving travel times. It also sets the finest available station-depth spacing. See [choosing the lookup grid](MANUAL.md#choosing-the-lookup-grid). |
 | `lookup.station_depth_step_m` | `100.0` | Requested maximum spacing between station-depth slices. It must be at least `depth_step_m`; endpoint alignment may make actual spacing finer. More slices improve elevation interpolation but cost proportionally more time and disk. |
 | `lookup.maximum_distance_km` | `0.0` | Table range. Zero derives it from the largest event-to-station distance across both the input catalog and initialized seed, plus a margin. A positive explicit value must cover both. This is unrelated to `graph.maximum_distance_km`. |
 | `lookup.minimum_depth_km` | `0.0` | Shallow table limit. Zero automatically includes the shallowest model node, station, and seed event. A nonzero value is explicit; negative values are useful for stations above sea level. |
