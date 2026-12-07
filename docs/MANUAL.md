@@ -176,6 +176,96 @@ for wider networks.
 `horizontal_step_m` is a range increment in Cartesian mode and a surface-arc
 increment, converted internally to radians, in radial mode.
 
+### Defining layers in the velocity model
+
+In lookup mode, `travel_time.velocity_model_file` supplies Vp and Vs as a
+function of depth. List depths in km, positive downward, and velocities in
+km/s. The depths may be irregularly spaced. Between distinct depths
+GraphSplit interpolates each velocity linearly. Equal velocities at the two
+ends of an interval give a constant layer.
+
+To introduce a sharp boundary, enter its depth twice. The first row gives
+the values approached from above. The second gives the values at the
+boundary and starts the interval below. For example, this `vm.txt` defines
+a fast bed only 20 m thick.
+
+```text
+# depth_km  Vp_km_s  Vs_km_s
+0.000       4.0      2.3
+2.020       4.0      2.3
+2.020       6.0      3.5
+2.040       6.0      3.5
+2.040       4.0      2.3
+```
+
+Vp jumps to 6 km/s at 2.020 km and returns to 4 km/s at 2.040 km. Beyond
+the listed depths GraphSplit extends the shallowest and deepest velocities
+on their respective sides. The [file format guide](FILE_FORMATS.md#velocity-model)
+also gives a fast half-space example and the four-column layout with radius.
+
+### Choosing the lookup grid
+
+The native builder samples the velocity profile at integer multiples of
+`lookup.depth_step_m`, in metres. At the default of 50 m, the nodes on either
+side of the bed above are at 2.000 and 2.050 km. Both sample Vp of 4 km/s, so
+the fast bed disappears from the travel-time calculation. To put four depth
+samples in this bed, edit the existing `[lookup]` section of your TOML file.
+
+```toml
+[lookup]
+depth_step_m = 5.0
+```
+
+The 5 m grid samples the fast material at 2.020, 2.025, 2.030 and 2.035 km.
+A finer depth step adds nodes throughout the table and increases the build
+time and storage.
+
+Where thin layers matter, choose a depth step that puts several nodes inside
+them and aligns important interfaces where practical. Check that the table
+extends deep enough to include any refractor or turning path that could give
+the first arrival, even if all events are shallower. Rebuild with half the
+depth and horizontal steps and compare times and slopes over the offsets and
+depths you use. To test a change to `lookup.maximum_depth_km` alone, use a
+new table file or force a rebuild with
+`julia --project=. build_travel_times.jl graphsplit.toml --force`.
+
+During relocation GraphSplit interpolates the stored **travel times**
+trilinearly in range (central angle in radial mode), event depth and station
+depth. The relocation gradients come from the same interpolant.
+`lookup.station_depth_step_m` controls the spacing of station-depth slices
+used for station elevations. It must be at least `lookup.depth_step_m`.
+
+### First arrivals and head waves
+
+The native builder solves the isotropic eikonal equation by first-order fast
+sweeping, once for P and once for S at each station-depth slice. A head wave
+can therefore be the predicted first arrival. For a source and receiver at
+the surface of a slow layer over a faster one, the direct wave arrives first
+at short offsets. At sufficiently long offsets, travel along the fast side
+of the interface saves more time than the descent and ascent cost. Beyond
+that crossover the critically refracted wave arrives first.
+
+For the [two-layer example](FILE_FORMATS.md#velocity-model), put the source
+and receiver at the surface in Cartesian geometry. With interface depth
+$h=2$ km and P velocities $V_1=4$ and $V_2=6$ km/s, the analytic crossover
+is $2h\sqrt{(V_2+V_1)/(V_2-V_1)}$, or **8.94 km**.
+At 4 km offset, the direct P wave and GraphSplit both give 1.000 s. At
+16 km, the direct wave takes 4.000 s and the head wave takes 3.412 s.
+GraphSplit gives **3.416 s** with 25 m depth and range steps. The finite grid
+can round the change in slope near the crossover.
+[Two-layer travel-time relations (USGS, figure 2 and equation 2).](https://pubs.usgs.gov/of/1984/0746/report.pdf)
+
+![Left, repeating the 2 km depth gives a sharp P velocity jump. Right, GraphSplit follows the direct P arrival at short offsets and the head wave beyond the 8.94 km crossover.](figures/velocity-model-first-arrivals.svg)
+
+Both geometries use one depth profile everywhere. A fast layer in the file
+extends across the entire model, horizontally in Cartesian geometry or as a
+concentric shell in radial geometry. Dipping interfaces and local fast
+lenses require a laterally varying model. A buried slow layer can delay
+paths that cross it without producing a distinct first-arrival branch at the
+surface. The lookup stores one earliest time per phase. Branch labels, later
+arrivals, reflections, conversions and amplitudes are outside its scope. A
+weak head wave may arrive before the phase picked on a waveform.
+
 ### Vertical convention
 
 The default is depth positive down. Station lookup depth is `-elevation_m`, so

@@ -174,35 +174,50 @@ strongly recommended for scientific runs.
 
 ## Velocity model
 
-Three-column form:
+For `travel_time.type = "lookup"`, set `travel_time.velocity_model_file` to a
+profile with either of these column layouts. Depth is in km, positive
+downward from the same datum as the event and station depths. Vp and Vs are
+in km/s. Only rows with finite depth and positive, finite Vp **and** Vs enter
+the model. At least two valid rows are required. In particular, a row with
+`Vs = 0` would be skipped for both phases.
 
 ```text
 depth_km Vp_km_s Vs_km_s
 ```
 
-Four-column radial-model form:
-
 ```text
 depth_km radius_km Vp_km_s Vs_km_s
 ```
 
-For the four-column form, `depth + radius` estimates Earth radius. Repeated
-depths represent a discontinuity: the first velocity is the value approaching
-from above and the final repeated value is used at and below the interface.
+In the four-column form use `radius_km = Earth_radius_km - depth_km`. For
+example, at 2 km depth on a 6371 km sphere the radius is 6369 km. GraphSplit
+can infer the Earth radius from the mean of `depth_km + radius_km`. The TOML
+settings select Cartesian or radial geometry independently of the file layout.
 
-Example three-column model:
+**To introduce a layer boundary**, write two rows at exactly the same depth.
+The first gives the velocities approached from above. The second supplies
+the velocities at the interface and the starting values for the interval
+below. This `vm.txt` places a fast half-space beneath 2 km of slower material.
 
 ```text
-0.0  5.50 3.20
-2.0  5.80 3.35
-8.0  6.20 3.55
-20.0 6.60 3.80
+# depth_km   Vp_km_s   Vs_km_s
+0.0          4.0       2.3
+2.0          4.0       2.3
+2.0          6.0       3.5
 ```
 
-All depths are kilometres positive downward; velocities are km/s. The model
-must cover the table depth range sensibly. GraphSplit extends the sampled end
-velocities outside the listed nodes, so an accidentally shallow model may run
-without representing the intended deeper structure.
+Between distinct depths, GraphSplit interpolates **velocity** linearly for P
+and S separately, from the lower side of one depth to the upper side of the
+next. Equal endpoint velocities give a constant layer. If you
+omit the first 2 km row above, Vp rises from 4 to 6 km/s and is 5 km/s at
+1 km depth. To give the fast layer a base at 3.5 km instead of extending it
+indefinitely, append `3.5  6.0  3.5` followed by `3.5  4.0  2.3`.
+
+Supply rows wherever the gradient changes or a jump occurs. Irregular spacing
+is fine. Above the shallowest depth GraphSplit extends the top velocity of
+each phase, and below the deepest depth it extends the bottom velocity.
+The [lookup grid](MANUAL.md#choosing-the-lookup-grid) controls which parts of
+this profile the travel-time solver can resolve.
 
 ## Trusted pin catalog
 
